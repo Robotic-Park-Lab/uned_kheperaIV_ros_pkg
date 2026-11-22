@@ -292,7 +292,7 @@ class KheperaIVDriver(Node):
                 self.create_timer(self.controller['period'], self.reactive_controller)
                 for rel in self.relationship:
                     aux = rel.split('_')
-                    robot = Agent(self, aux[0], d = float(aux[1]))
+                    robot = Agent(self, aux[0], d=float(aux[1]))
                     self.agent_list.append(robot)
             elif self.config['task']['type'] == 'pose':
                 if self.controller_type == 'gradient':
@@ -335,7 +335,8 @@ class KheperaIVDriver(Node):
             self.connect_to_robot()
 
     def _mark_disconnected(self, reason):
-        """Marca el enlace como caído tras un fallo de E/S.
+        """
+        Marca el enlace como caído tras un fallo de E/S.
 
         Antes, solo connect_to_robot() y send_command() armaban un
         reconnect_timer al fallar; get_pose() y get_imu() se limitaban a
@@ -790,12 +791,12 @@ class KheperaIVDriver(Node):
     def reactive_controller(self):
         if not self.formation_bool:
             return
-        
+
         dx = 0.0
         dy = 0.0
-        
-        k_rep = 1.0 # ganancia repulsión
-        influence_radius = 4 # radio de influencia
+
+        k_rep = 1.0  # ganancia repulsión
+        influence_radius = 4  # radio de influencia
 
         for agent in self.agent_list:
             error_x = self.pose.pose.position.x - agent.pose.position.x

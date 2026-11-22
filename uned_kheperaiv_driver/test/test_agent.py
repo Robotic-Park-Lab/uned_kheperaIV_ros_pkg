@@ -63,8 +63,11 @@ class FakeParent:
     def __init__(self, digital_twin=False):
         self.agent_list = []
         self.id = 'khepera01'
-        self.digital_twin = digital_twin
+        self.driver_cfg = {'digital_twin': digital_twin}
         self.pose = Pose()
+
+    def current_pose(self):
+        return self.pose
 
 
 def test_distance_agent_subscribes_to_local_pose_and_tracks_distance():

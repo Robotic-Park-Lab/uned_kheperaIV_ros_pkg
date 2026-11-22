@@ -26,7 +26,10 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Agent used by khepera_driver.py (uned_kheperaiv_webots) for neighbour tracking.
+"""
+Agent used by webots_driver.py (KheperaWebotsDriver) for neighbour tracking.
+
+From its parent it only uses driver_cfg, id, agent_list and current_pose().
 
 Used for neighbour tracking in formation control: distance-based,
 fixed-point, or geometry (sphere/cone/ellipsoid, via multi_agent_pkg)
@@ -92,7 +95,7 @@ class Agent():
                 self.k = self.k
             self.sub_pose_ = self.node.create_subscription(
                 PoseStamped, '/' + self.id + '/local_pose', self.gtpose_callback, 10)
-        if not self.parent.digital_twin:
+        if not self.parent.driver_cfg['digital_twin']:
             self.sub_d_ = self.node.create_subscription(
                 Float64, self.parent.id + '/' + self.id + '/d', self.d_callback, 10)
             self.publisher_data_ = self.node.create_publisher(
@@ -117,16 +120,17 @@ class Agent():
 
     def gtpose_callback(self, msg):
         self.pose = msg.pose
-        if not self.disconnect and not self.parent.digital_twin:
+        if not self.disconnect and not self.parent.driver_cfg['digital_twin']:
             self.node.get_logger().debug(
                 'Agent: X: %.2f Y: %.2f Z: %.2f' %
                 (msg.pose.position.x, msg.pose.position.y, msg.pose.position.z))
 
             line = Marker()
+            own = self.parent.current_pose()
             p0 = Point()
-            p0.x = self.parent.pose.position.x
-            p0.y = self.parent.pose.position.y
-            p0.z = self.parent.pose.position.z
+            p0.x = own.position.x
+            p0.y = own.position.y
+            p0.z = own.position.z
 
             p1 = Point()
             p1.x = self.pose.position.x

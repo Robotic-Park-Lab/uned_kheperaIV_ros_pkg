@@ -1,14 +1,15 @@
 import os
-from glob import glob
+
 from setuptools import setup
 
 package_name = 'uned_kheperaiv_webots'
 
-data_files=[
+data_files = [
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
     ]
+
 
 def package_files(data_files, directory_list):
     paths_dict = {}
@@ -27,6 +28,7 @@ def package_files(data_files, directory_list):
 
     return data_files
 
+
 setup(
     name=package_name,
     version='0.0.0',
@@ -41,7 +43,6 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'khepera_driver = uned_kheperaiv_webots.khepera_driver:main',
         ],
     },
 )

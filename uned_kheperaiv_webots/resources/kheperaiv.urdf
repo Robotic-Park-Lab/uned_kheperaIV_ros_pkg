@@ -7,7 +7,7 @@
                 <enabled>true</enabled>
             </ros>
         </device>
-        <plugin type="uned_kheperaiv_webots.khepera_driver.KheperaWebotsDriver">
+        <plugin type="uned_kheperaiv_driver.webots_driver.KheperaWebotsDriver">
             <controller>IPC</controller>
         </plugin>
     </webots>
