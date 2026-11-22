@@ -1,14 +1,13 @@
 # uned_kheperaiv_webots
 
-Paquete `ament_python` con el driver **virtual** del Khepera IV en [Webots](https://cyberbotics.com/).
+Paquete `ament_python` que se mantiene por compatibilidad. Desde el 2026-11-22 el driver del Khepera IV virtual está en [`uned_kheperaiv_driver/webots_driver.py`](../uned_kheperaiv_driver/README_es.md) (misma organización que `uned_crazyflie_driver`).
 
 ## Estructura
 
-- **`khepera_driver.py`** (`KheperaWebotsDriver`, cargado por `webots_ros2_driver` desde la etiqueta `<plugin>` del URDF del robot, no vía `ros2 run`): el driver simulado — movimiento, sensores, y control de formación (geometrías de distancia/punto/esfera/cono/elipsoide, vía `multi_agent_pkg.lagrange_multipliers`).
-- Comparte `PIDController` y `Agent` con `uned_kheperaiv_driver` (el paquete driver del robot físico) — ver el README de ese paquete para saber qué se unificó y qué deliberadamente no. Este paquete solía importar `Agent` (y un `Crazyflie_ROS2` sin usar, código muerto) desde `uned_crazyflie_driver`, una dependencia real del repositorio de *Crazyflie* que este paquete nunca necesitó de verdad para nada específico de Crazyflie — eliminada, sustituida por la `Agent` propia de `uned_kheperaiv_driver`.
+- **`khepera_driver.py`**: alias que reexporta `uned_kheperaiv_driver.webots_driver.KheperaWebotsDriver`, para que los URDF que aún dicen `<plugin type="uned_kheperaiv_webots.khepera_driver.KheperaWebotsDriver">` (por ejemplo los ~100 URDF de `PhD_MRS_Thesis/mars_thesis_pkg/urdf/`) sigan funcionando. Los URDF nuevos deben usar `uned_kheperaiv_driver.webots_driver.KheperaWebotsDriver`.
+- **`resources/`**: `kheperaiv.urdf`, `kheperaiv_IPC.urdf`, `kheperaiv_ForceField.urdf` (ya con la ruta nueva), `default_config.yaml`, `ros2control.yml`. No los referencia ningún launch del laboratorio; se conservan hasta que decidas si se retiran (ver `AUDIT.md`, rama `doc`).
+- Se ha retirado el script `khepera_driver` de `console_scripts`, que apuntaba a un `main()` que nunca existió.
 
 ## Tests
 
-No se han añadido tests funcionales en esta pasada: la lógica propia de `KheperaWebotsDriver` (`distance_gradient_controller`, `pose_gradient_controller`, `step()`, los bucles de control de seguimiento de geometría) necesita un objeto `Robot` de Webots real para ejecutarse de forma significativa, no disponible en este entorno. Las dos clases que ahora importa de `uned_kheperaiv_driver` (`PIDController`, `Agent`) **sí** están testeadas — ver la sección de Tests de `uned_kheperaiv_driver/README_es.md`.
-
-**Preexistente, no corregido aquí**: los tests de lint `copyright`/`flake8`/`pep257` propios de `khepera_driver.py` ya fallaban antes de esta pasada (1171 líneas, parte de la deuda de lint más amplia rastreada en `AUDIT.md`, rama `doc`) — fuera del alcance de esta pasada de consolidación del driver, no tocado más allá de eliminar las ~70 líneas de las clases `PIDController`/`Agent` ahora compartidas.
+Solo los tests de lint estándar `copyright`/`flake8`/`pep257`; pasan los 3. Los tests del driver están en `uned_kheperaiv_driver`.
