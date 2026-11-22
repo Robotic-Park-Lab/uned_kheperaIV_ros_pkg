@@ -61,3 +61,23 @@ Verificado con un `colcon build` + `colcon test` real y secuencial de todo el wo
 ## Cómo se corresponde esto con las fases del repositorio de Crazyflie, como referencia
 
 La sección 1 ≈ la Fase 1 "Simples" de Crazyflie. La sección 2 ≈ la Fase 1 "Medias". La sección 3 ≈ la Fase 1 "Complejas" + el hallazgo del paquete de controladores ausente (sin equivalente en Crazyflie — ese repositorio nunca perdió un paquete entre ramas). La sección 4 ≈ la Fase 2 de Crazyflie, hecha esta vez en una sola pasada en vez de dos, según tu petición.
+
+## 2026-11-22 — Migración del driver de Webots
+
+Misma pasada que la del Crazyflie (ver `AUDIT.md` de `uned_crazyflie_ros_pkg`). Detalle en `uned_kheperaiv_driver/README_es.md`.
+
+- [x] **Driver de Webots al paquete del driver**: `KheperaWebotsDriver` pasa a `uned_kheperaiv_driver/webots_driver.py`, con `driver_config.py` y `multi_agent_config.py` y el estado en `driver_cfg`/`variables`/`publisher`, como en `uned_crazyflie_driver`. `uned_kheperaiv_webots/khepera_driver.py` queda como alias para no romper los ~100 URDF de `PhD_MRS_Thesis`. → `91e9daf`.
+- [x] **Leyes `_v` que no movían el robot**: mandaban `2·dx` como avance del cuerpo, ignorando `dy` y el marco del mundo. Ahora se aplican por linealización por realimentación. En la flota híbrida del configurador el `global_error` del Khepera se quedaba en ~1,3; ahora baja a ≤ 0,11. → `91e9daf`.
+- [x] **Leyes que nunca se ejecutaban en Webots**: `pid` por distancias, gradiente `pose` y `pid` `pose` no tenían temporizador, y las relaciones `pose` ni se leían. Validadas con tres Khepera: todas las parejas a menos de 2 cm. → `91e9daf`.
+- [x] **Consignas previas a la formación perdidas**: el driver no escuchaba `<id>/target_pose` (el topic del supervisor) y la tarea retira `goal_pose`. → `91e9daf`.
+- [x] **Campo de fuerzas sin efecto**: calculaba el twist pero no mandaba los motores. → `91e9daf` (sin ensayo propio en Webots: casi todas las configuraciones usan IPC).
+- [x] **Console script roto** `khepera_driver` (apuntaba a un `main()` inexistente): retirado. → `91e9daf`.
+- [x] **Lint**: `uned_kheperaiv_driver` (24 tests, 1 omitido) y `uned_kheperaiv_webots` (3) en verde; en `kheperaIV_client_driver.py` solo espacios, AST idéntico. Era el punto 4 pendiente de la lista final de agosto para `uned_kheperaiv_webots`.
+- [x] **Lanzamientos en el README** (5 ficheros y 3 experiencias). → `a4c92d6`.
+
+Pendiente, a tu decisión:
+
+- [ ] **IPC lento en Webots**: limita la rueda a 1 rad/s (≈ 2 cm/s). El configurador espera ahora a que los Khepera lleguen a su hueco (78 s en la plantilla híbrida).
+- [ ] **Zona muerta del IPC con leyes de paso de posición** (`_p`, sin sufijo): con pasos de menos de 1 cm el robot se para. `Demo_formation_webots.yaml` forma el cuadrado pero queda un 7–10 % más grande. Aplicarlas por linealización como las `_v` lo quitaría, pero cambia la dinámica de los experimentos de Webots existentes.
+- [ ] El driver físico (`kheperaIV_client_driver.py`) no se ha migrado al mismo esquema: no se puede verificar sin un robot.
+- [ ] Ficheros de `uned_kheperaiv_webots/resources/` (sin referencias): siguen pendientes de decidir si se retiran.
