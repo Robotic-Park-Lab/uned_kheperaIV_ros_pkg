@@ -383,6 +383,16 @@ class KheperaIVDriver(Node):
         command = f"d {msg.linear.x:.3f} {msg.angular.z:.3f}\n"
         self.send_command(command)
 
+    # ------------------------------------------------------------------------------------------
+    # NAVEGACION: punto de entrada de los objetivos de posición de este robot (Khepera IV real).
+    # El driver NO planifica: el controlador de posición persigue en línea recta el último
+    # target_pose recibido. La navegación con obstáculos (A*, RRT, campos de potencial, híbrida)
+    # está fuera del driver, en el nodo navegacion/navegacion.py que genera el configurador web
+    # (https://robotic-park-lab.github.io/configurador/, fuente en configurador/navegacion.py):
+    #   supervisor --<robot>/nav_goal--> navegacion.py --<robot>/target_pose--> este callback
+    # Para cambiar cómo navega un robot, edita navegacion.py (funciones marcadas con NAVEGACION:);
+    # para integrarla aquí, sustituye este callback por la llamada a tu planificador.
+    # ------------------------------------------------------------------------------------------
     def goalpose_callback(self, msg):
         self.target_pose = msg
         command = f"g {msg.pose.position.x:.3f} {msg.pose.position.y:.3f}\n"
